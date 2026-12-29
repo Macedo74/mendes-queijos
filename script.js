@@ -66,7 +66,7 @@ const produtos = [
     descricao: "Ninhos de goiabinha com massa delicada e recheio de goiabada.",
     preco: 20.00,
     categoria: "doces",
-    imagem: "imagens/Ninhos-Goiabinha.jpg"
+    imagem: "imagens/ninhos-goiabinha.jpg"
   }
 ];
 

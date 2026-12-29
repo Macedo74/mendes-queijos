@@ -1,82 +1,72 @@
 // ==========================================
-// 1. DADOS DO ESTABELECIMENTO
+// 1. CONFIGURAÇÃO DO ESTABELECIMENTO
 // ==========================================
 
 const estabelecimento = {
-  nome: "Doce & Sabor",
-
-  // Coloque o telefone com código do país + DDD + número.
-  // Exemplo: 5511999999999
-  whatsapp: "5541998274698",
-
-  pix: {
-    // Exemplos de tipo: email, telefone, cpf, cnpj ou chave aleatória.
-    tipo: "telefone",
-    chave: "+5541998274698",
-
-    // Nome do titular que aparece no cadastro da chave PIX.
-    titular: "Valmir Macedo",
-
-    // Cidade do titular, sem acentos, preferencialmente.
-    cidade: "SAO PAULO",
-
-    banco: "Nubank"
-  }
+  nome: "Mendes Queijos",
+  whatsapp: "5511965081349"
 };
+
+// Endereço do Cloudflare Worker que cria a ordem no Mercado Pago.
+const ENDPOINT_PAGAMENTO =
+  "https://mendes-queijos-pagamentos.valmirmacedo.workers.dev/criar-pedido";
 
 
 // ==========================================
 // 2. CADASTRO DOS PRODUTOS
+// Os IDs precisam corresponder aos IDs cadastrados no Worker.
+// Os preços exibidos aqui são apenas para a vitrine.
+// O Worker recalcula os valores no servidor.
 // ==========================================
 
 const produtos = [
   {
-    id: 1,
-    nome: "Brigadeiro Gourmet",
-    descricao: "Brigadeiro artesanal com chocolate granulado.",
-    preco: 4.50,
+    id: "queijo-minas-meia-cura",
+    nome: "Queijo Minas Meia Cura",
+    descricao: "Queijo minas meia cura com sabor intenso.",
+    preco: 52.00,
+    categoria: "queijos",
+    imagem: "imagens/Queijo-Meia-Cura.jpg"
+  },
+  {
+    id: "queijo-minas-frescal",
+    nome: "Queijo Minas Frescal",
+    descricao: "Queijo minas frescal com sabor suave.",
+    preco: 35.00,
+    categoria: "queijos",
+    imagem: "imagens/Queijo-Minas-Frescal.jpg"
+  },
+  {
+    id: "chips-provolone",
+    nome: "Chips de Queijo Provolone",
+    descricao: "Chips crocantes de queijo provolone.",
+    preco: 30.00,
+    categoria: "chips",
+    imagem: "imagens/Chips-Provolone.jpg"
+  },
+  {
+    id: "goiabada-cascao",
+    nome: "Goiabada Cascão",
+    descricao: "Goiabada cascão com sabor marcante.",
+    preco: 25.00,
+    categoria: "goiabadas",
+    imagem: "imagens/Goiabada-Cascao.jpg"
+  },
+  {
+    id: "goiabinha",
+    nome: "Goiabinha",
+    descricao: "Goiabinha com massa leve e recheio de goiabada.",
+    preco: 20.00,
     categoria: "doces",
-    imagem: "https://images.unsplash.com/photo-1581798459219-318e76aecc7b?auto=format&fit=crop&w=800&q=80"
+    imagem: "imagens/Goiabinha.jpg"
   },
   {
-    id: 2,
-    nome: "Brownie de Chocolate",
-    descricao: "Brownie macio com muito chocolate.",
-    preco: 8.00,
+    id: "ninhos-goiabinha",
+    nome: "Ninhos Goiabinha",
+    descricao: "Ninhos de goiabinha com massa delicada e recheio de goiabada.",
+    preco: 20.00,
     categoria: "doces",
-    imagem: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: 3,
-    nome: "Coxinha de Frango",
-    descricao: "Massa crocante com recheio cremoso de frango.",
-    preco: 7.00,
-    categoria: "salgados",
-    imagem: "https://images.unsplash.com/photo-1601050690597-df0568f70950?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-  id: 4,
-  nome: "Pão de Queijo",
-  descricao: "Pão de queijo quentinho e saboroso.",
-  preco: 5.00,
-  categoria: "salgados",
-  imagem: "imagens/pao-de-queijo.jpg"
-},
-  {
-    id: 5,
-    nome: "Bolo de Chocolate",
-    descricao: "Fatia de bolo fofinho com cobertura de chocolate.",
-    preco: 9.00,
-    categoria: "bolos",
-    imagem: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?auto=format&fit=crop&w=800&q=80"
-  },
-  {
-    id: 6,
-    nome: "Bolo de Morango",
-    descricao: "Bolo com recheio cremoso e morangos.",
-    preco: 10.00,
-    categoria: "bolos",
-    imagem: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?auto=format&fit=crop&w=800&q=80"
+    imagem: "imagens/Ninhos-Goiabinha.jpg"
   }
 ];
 
@@ -92,17 +82,12 @@ const quantidadeCarrinho = document.getElementById("quantidadeCarrinho");
 const campoBusca = document.getElementById("campoBusca");
 const mensagemVazia = document.getElementById("mensagemVazia");
 
-const qrcodeElemento = document.getElementById("qrcode");
-const chavePixElemento = document.getElementById("chavePix");
-const titularPixElemento = document.getElementById("titularPix");
-const bancoPixElemento = document.getElementById("bancoPix");
-const copiarPixBotao = document.getElementById("copiarPix");
-const copiarCodigoPixBotao = document.getElementById("copiarCodigoPix");
+const emailComprador = document.getElementById("emailComprador");
 const finalizarPedidoBotao = document.getElementById("finalizarPedido");
+const mensagemPagamento = document.getElementById("mensagemPagamento");
 
 let carrinho = [];
 let categoriaSelecionada = "todos";
-let codigoPixAtual = "";
 
 
 // ==========================================
@@ -121,6 +106,15 @@ function normalizarTexto(texto) {
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase();
+}
+
+function mostrarMensagemPagamento(texto, tipo = "") {
+  mensagemPagamento.textContent = texto;
+  mensagemPagamento.className = "mensagem-pagamento";
+
+  if (tipo) {
+    mensagemPagamento.classList.add(tipo);
+  }
 }
 
 
@@ -144,7 +138,6 @@ function mostrarProdutos() {
   });
 
   listaProdutos.innerHTML = "";
-
   mensagemVazia.hidden = produtosFiltrados.length > 0;
 
   produtosFiltrados.forEach(produto => {
@@ -181,7 +174,6 @@ function mostrarProdutos() {
     rodape.append(preco, botao);
     informacoes.append(nome, descricao, rodape);
     card.append(imagem, informacoes);
-
     listaProdutos.appendChild(card);
   });
 }
@@ -199,7 +191,6 @@ document.querySelectorAll(".filtro").forEach(botao => {
 
     botao.classList.add("ativo");
     categoriaSelecionada = botao.dataset.categoria;
-
     mostrarProdutos();
   });
 });
@@ -213,6 +204,8 @@ campoBusca.addEventListener("input", mostrarProdutos);
 
 function adicionarAoCarrinho(id) {
   const produto = produtos.find(item => item.id === id);
+  if (!produto) return;
+
   const itemExistente = carrinho.find(item => item.id === id);
 
   if (itemExistente) {
@@ -225,11 +218,11 @@ function adicionarAoCarrinho(id) {
   }
 
   atualizarCarrinho();
+  mostrarMensagemPagamento("Produto adicionado. Informe seu e-mail para continuar.");
 }
 
 function alterarQuantidade(id, alteracao) {
   const item = carrinho.find(produto => produto.id === id);
-
   if (!item) return;
 
   item.quantidade += alteracao;
@@ -251,8 +244,10 @@ function atualizarCarrinho() {
   itensCarrinho.innerHTML = "";
 
   if (carrinho.length === 0) {
-    itensCarrinho.innerHTML =
-      '<p class="carrinho-vazio">Seu carrinho está vazio.</p>';
+    const vazio = document.createElement("p");
+    vazio.className = "carrinho-vazio";
+    vazio.textContent = "Seu carrinho está vazio.";
+    itensCarrinho.appendChild(vazio);
   } else {
     carrinho.forEach(item => {
       const linha = document.createElement("div");
@@ -266,8 +261,7 @@ function atualizarCarrinho() {
 
       const preco = document.createElement("div");
       preco.className = "item-preco";
-      preco.textContent =
-        `${formatarMoeda(item.preco)} cada`;
+      preco.textContent = `${formatarMoeda(item.preco)} cada`;
 
       informacoes.append(nome, preco);
 
@@ -278,9 +272,7 @@ function atualizarCarrinho() {
       diminuir.type = "button";
       diminuir.textContent = "−";
       diminuir.setAttribute("aria-label", `Diminuir ${item.nome}`);
-      diminuir.addEventListener("click", () => {
-        alterarQuantidade(item.id, -1);
-      });
+      diminuir.addEventListener("click", () => alterarQuantidade(item.id, -1));
 
       const quantidade = document.createElement("span");
       quantidade.textContent = item.quantidade;
@@ -289,259 +281,106 @@ function atualizarCarrinho() {
       aumentar.type = "button";
       aumentar.textContent = "+";
       aumentar.setAttribute("aria-label", `Aumentar ${item.nome}`);
-      aumentar.addEventListener("click", () => {
-        alterarQuantidade(item.id, 1);
-      });
+      aumentar.addEventListener("click", () => alterarQuantidade(item.id, 1));
 
       controles.append(diminuir, quantidade, aumentar);
       linha.append(informacoes, controles);
-
       itensCarrinho.appendChild(linha);
     });
   }
 
   const total = calcularTotal();
-  const quantidade = carrinho.reduce((soma, item) => {
+  const quantidadeTotal = carrinho.reduce((soma, item) => {
     return soma + item.quantidade;
   }, 0);
 
   valorTotal.textContent = formatarMoeda(total);
-  quantidadeCarrinho.textContent = quantidade;
+  quantidadeCarrinho.textContent = quantidadeTotal;
 
-  atualizarPix(total);
-}
-
-
-
-// ==========================================
-// 8. GERAÇÃO DO CÓDIGO PIX COPIA E COLA
-// ==========================================
-
-function campoPix(id, valor) {
-  const conteudo = String(valor);
-  const tamanho = new TextEncoder().encode(conteudo).length;
-
-  if (tamanho > 99) {
-    throw new Error(`O campo PIX ${id} excedeu o tamanho permitido.`);
+  if (carrinho.length === 0) {
+    mostrarMensagemPagamento("Adicione produtos ao carrinho para continuar.");
   }
-
-  return id + String(tamanho).padStart(2, "0") + conteudo;
-}
-
-function calcularCRC16(texto) {
-  let crc = 0xFFFF;
-
-  for (let i = 0; i < texto.length; i++) {
-    crc ^= texto.charCodeAt(i) << 8;
-
-    for (let bit = 0; bit < 8; bit++) {
-      if (crc & 0x8000) {
-        crc = (crc << 1) ^ 0x1021;
-      } else {
-        crc <<= 1;
-      }
-
-      crc &= 0xFFFF;
-    }
-  }
-
-  return crc.toString(16).toUpperCase().padStart(4, "0");
-}
-
-function montarCodigoPix(valor) {
-  const pix = estabelecimento.pix;
-
-  const chave = String(pix.chave || "").trim();
-
-  const titular = String(pix.titular || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase()
-    .trim();
-
-  const cidade = String(pix.cidade || "")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toUpperCase()
-    .trim();
-
-  const valorNumerico = Number(valor);
-
-  if (!chave || !titular || !cidade) {
-    throw new Error("Confira a chave PIX, o titular e a cidade.");
-  }
-
-  if (!Number.isFinite(valorNumerico) || valorNumerico <= 0) {
-    throw new Error("O valor do PIX é inválido.");
-  }
-
-  if (new TextEncoder().encode(titular).length > 25) {
-    throw new Error("O nome do titular ultrapassa 25 caracteres.");
-  }
-
-  if (new TextEncoder().encode(cidade).length > 15) {
-    throw new Error("O nome da cidade ultrapassa 15 caracteres.");
-  }
-
-  // Informações da conta PIX
-  const dadosConta =
-    campoPix("00", "br.gov.bcb.pix") +
-    campoPix("01", chave);
-
-  const contaPix = campoPix("26", dadosConta);
-
-  // Valor com duas casas decimais
-  const valorFormatado = valorNumerico.toFixed(2);
-
-  // Montagem do BR Code estático
-  let payload =
-    campoPix("00", "01") +
-    campoPix("01", "11") +
-    contaPix +
-    campoPix("52", "0000") +
-    campoPix("53", "986") +
-    campoPix("54", valorFormatado) +
-    campoPix("58", "BR") +
-    campoPix("59", titular) +
-    campoPix("60", cidade) +
-    campoPix("62", campoPix("05", "***")) +
-    "6304";
-
-  const crc = calcularCRC16(payload);
-
-  return payload + crc;
 }
 
 
 // ==========================================
-// 9. ATUALIZAR E MOSTRAR O QR CODE PIX
+// 8. CRIAR PEDIDO NO MERCADO PAGO
 // ==========================================
 
-function atualizarPix(total) {
-  chavePixElemento.textContent = estabelecimento.pix.chave;
-  titularPixElemento.textContent = estabelecimento.pix.titular;
-  bancoPixElemento.textContent = estabelecimento.pix.banco;
-
-  qrcodeElemento.innerHTML = "";
-  codigoPixAtual = "";
-
-  copiarCodigoPixBotao.disabled = true;
-
-  if (total <= 0) {
-    qrcodeElemento.textContent =
-      "Adicione produtos ao carrinho para gerar o QR Code.";
-
-    document.getElementById("legendaPix").textContent =
-      "O QR Code será atualizado com o valor do seu pedido.";
-
+finalizarPedidoBotao.addEventListener("click", async () => {
+  if (carrinho.length === 0) {
+    mostrarMensagemPagamento("Adicione pelo menos um produto ao carrinho.", "erro");
     return;
   }
 
+  const email = emailComprador.value.trim().toLowerCase();
+
+  if (!emailComprador.checkValidity() || !email) {
+    emailComprador.reportValidity();
+    mostrarMensagemPagamento("Informe um e-mail válido para continuar.", "erro");
+    emailComprador.focus();
+    return;
+  }
+
+  // Enviamos somente os IDs e as quantidades.
+  // O Worker consulta seu próprio catálogo e calcula os preços.
+  const pedido = {
+    email,
+    items: carrinho.map(item => ({
+      id: item.id,
+      quantity: item.quantidade
+    }))
+  };
+
+  finalizarPedidoBotao.disabled = true;
+  finalizarPedidoBotao.textContent = "Preparando pagamento...";
+  mostrarMensagemPagamento("Estamos criando seu pedido no Mercado Pago. Aguarde...");
+
   try {
-    codigoPixAtual = montarCodigoPix(total);
-
-    if (typeof QRCode === "undefined") {
-      throw new Error("A biblioteca de QR Code não foi carregada.");
-    }
-
-    new QRCode(qrcodeElemento, {
-      text: codigoPixAtual,
-      width: 190,
-      height: 190,
-      colorDark: "#000000",
-      colorLight: "#ffffff",
-      correctLevel: QRCode.CorrectLevel.M
+    const resposta = await fetch(ENDPOINT_PAGAMENTO, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      body: JSON.stringify(pedido)
     });
 
-    document.getElementById("legendaPix").textContent =
-      `QR Code PIX gerado para o valor de ${formatarMoeda(total)}.`;
+    let dados;
 
-    copiarCodigoPixBotao.disabled = false;
+    try {
+      dados = await resposta.json();
+    } catch {
+      throw new Error("O servidor retornou uma resposta que não conseguimos interpretar.");
+    }
+
+    if (!resposta.ok) {
+      throw new Error(dados.erro || "Não foi possível criar o pedido.");
+    }
+
+    if (!dados.checkout_url) {
+      throw new Error("O Mercado Pago não retornou o endereço do checkout.");
+    }
+
+    mostrarMensagemPagamento("Pedido criado. Redirecionando para o Mercado Pago...", "sucesso");
+
+    // O pagamento acontece no ambiente seguro do Mercado Pago.
+    window.location.assign(dados.checkout_url);
 
   } catch (erro) {
-    console.error(erro);
-
-    qrcodeElemento.textContent =
-      "Não foi possível gerar o QR Code. Confira os dados PIX e tente novamente.";
-
-    document.getElementById("legendaPix").textContent =
-      "Verifique as informações de pagamento.";
+    console.error("Erro ao iniciar pagamento:", erro);
+    mostrarMensagemPagamento(
+      erro.message || "Ocorreu um erro ao iniciar o pagamento. Tente novamente.",
+      "erro"
+    );
+    finalizarPedidoBotao.disabled = false;
+    finalizarPedidoBotao.textContent = "Tentar novamente";
   }
-}
-
-
-// ==========================================
-// 10. COPIAR CHAVE E CÓDIGO PIX
-// ==========================================
-
-async function copiarTexto(texto, mensagem) {
-  try {
-    await navigator.clipboard.writeText(texto);
-    alert(mensagem);
-  } catch (erro) {
-    alert("Não foi possível copiar automaticamente. Tente novamente ou copie manualmente.");
-    console.error(erro);
-  }
-}
-
-copiarPixBotao.addEventListener("click", () => {
-  copiarTexto(
-    estabelecimento.pix.chave,
-    "Chave PIX copiada!"
-  );
-});
-
-copiarCodigoPixBotao.addEventListener("click", () => {
-  if (!codigoPixAtual) return;
-
-  copiarTexto(
-    codigoPixAtual,
-    "Código PIX copia e cola copiado!"
-  );
 });
 
 
 // ==========================================
-// 11. FINALIZAR PEDIDO PELO WHATSAPP
-// ==========================================
-
-finalizarPedidoBotao.addEventListener("click", () => {
-  if (carrinho.length === 0) {
-    alert("Adicione pelo menos um produto ao carrinho.");
-    return;
-  }
-
-  const telefone = estabelecimento.whatsapp.replace(/\D/g, "");
-
-  if (telefone.length < 12 || telefone.length > 13) {
-  alert("Confira o número do WhatsApp com código do país, DDD e telefone.");
-  return;
-}
-
-  const linhasPedido = carrinho.map(item => {
-    const subtotal = item.preco * item.quantidade;
-
-    return `${item.quantidade}x ${item.nome} - ${formatarMoeda(subtotal)}`;
-  });
-
-  const total = calcularTotal();
-
-  const mensagem =
-    `Olá! Gostaria de fazer este pedido:\n\n` +
-    linhasPedido.join("\n") +
-    `\n\nTotal: ${formatarMoeda(total)}` +
-    `\n\nForma de pagamento: PIX` +
-    `\n\nAguardo a confirmação.`;
-
-  const url =
-    `https://wa.me/${telefone}?text=${encodeURIComponent(mensagem)}`;
-
-  window.open(url, "_blank", "noopener,noreferrer");
-});
-
-
-// ==========================================
-// 12. INICIALIZAÇÃO
+// 9. INICIALIZAÇÃO
 // ==========================================
 
 mostrarProdutos();

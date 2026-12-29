@@ -3,38 +3,89 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Conheça o cardápio da Doce & Sabor e faça seu pedido pelo WhatsApp.">
-  <title>Doce & Sabor | Cardápio</title>
+
+  <meta
+    name="description"
+    content="Conheça o cardápio Mendes Queijos e faça seu pedido com pagamento seguro pelo Mercado Pago."
+  >
+
+  <title>Mendes Queijos | Cardápio</title>
+
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
+  <!-- CABEÇALHO -->
   <header class="topo">
     <div class="container topo-conteudo">
-      <a class="logo" href="#">Doce <span>&</span> Sabor</a>
-      <a class="link-carrinho" href="#carrinho">
-        Meu carrinho <span id="quantidadeCarrinho">0</span>
+
+      <a class="logo" href="#">
+        Mendes Queijos
       </a>
+
+      <a class="link-carrinho" href="#carrinho">
+        Meu carrinho
+        <span id="quantidadeCarrinho">0</span>
+      </a>
+
     </div>
   </header>
 
+
+  <!-- CONTEÚDO PRINCIPAL -->
   <main>
+
+    <!-- BANNER INICIAL -->
     <section class="apresentacao">
       <div class="container apresentacao-conteudo">
-        <p class="subtitulo">Feito com carinho para você</p>
-        <h1>Um sabor especial<br>em cada momento!</h1>
-        <p>Confira nossas delícias e faça seu pedido.</p>
-        <a href="#cardapio" class="botao botao-principal">Veja nosso cardápio</a>
+
+        <p class="subtitulo">
+          Feito com carinho para você
+        </p>
+
+        <h1>
+          Um sabor especial<br>
+          em cada momento!
+        </h1>
+
+        <p>
+          Confira nossos produtos e faça seu pedido.
+        </p>
+
+        <a
+          href="#cardapio"
+          class="botao botao-principal"
+        >
+          Veja nosso cardápio
+        </a>
+
       </div>
     </section>
 
-    <section class="secao-cardapio container" id="cardapio">
+
+    <!-- CARDÁPIO -->
+    <section
+      class="secao-cardapio container"
+      id="cardapio"
+    >
+
       <div class="titulo-secao">
-        <p class="subtitulo">Nossas delícias</p>
-        <h2>Cardápio</h2>
+
+        <p class="subtitulo">
+          Nossos produtos
+        </p>
+
+        <h2>
+          Cardápio
+        </h2>
+
       </div>
 
+
+      <!-- BUSCA E FILTROS -->
       <div class="controles-cardapio">
+
         <input
           type="search"
           id="campoBusca"
@@ -42,93 +93,225 @@
           aria-label="Buscar produto"
         >
 
-        <div class="filtros">
-          <button class="filtro ativo" data-categoria="todos">Todos</button>
-          <button class="filtro" data-categoria="doces">Doces</button>
-          <button class="filtro" data-categoria="salgados">Salgados</button>
-          <button class="filtro" data-categoria="bolos">Bolos</button>
+        <div
+          class="filtros"
+          aria-label="Filtrar produtos por categoria"
+        >
+
+          <button
+            type="button"
+            class="filtro ativo"
+            data-categoria="todos"
+          >
+            Todos
+          </button>
+
+          <button
+            type="button"
+            class="filtro"
+            data-categoria="queijos"
+          >
+            Queijos
+          </button>
+
+          <button
+            type="button"
+            class="filtro"
+            data-categoria="goiabadas"
+          >
+            Goiabadas
+          </button>
+
+          <button
+            type="button"
+            class="filtro"
+            data-categoria="chips"
+          >
+            Chips
+          </button>
+
+          <button
+            type="button"
+            class="filtro"
+            data-categoria="doces"
+          >
+            Doces
+          </button>
+
         </div>
+
       </div>
 
-      <div class="produtos" id="listaProdutos"></div>
-      <p class="mensagem-vazia" id="mensagemVazia" hidden>
+
+      <!-- PRODUTOS INSERIDOS PELO JAVASCRIPT -->
+      <div
+        class="produtos"
+        id="listaProdutos"
+      ></div>
+
+
+      <p
+        class="mensagem-vazia"
+        id="mensagemVazia"
+        hidden
+      >
         Nenhum produto encontrado.
       </p>
+
     </section>
 
-    <section class="secao-carrinho" id="carrinho">
+
+    <!-- CARRINHO DE COMPRAS -->
+    <section
+      class="secao-carrinho"
+      id="carrinho"
+    >
+
       <div class="container">
+
         <div class="titulo-secao">
-          <p class="subtitulo">Seu pedido</p>
-          <h2>Meu carrinho</h2>
+
+          <p class="subtitulo">
+            Seu pedido
+          </p>
+
+          <h2>
+            Meu carrinho
+          </h2>
+
         </div>
+
 
         <div class="carrinho-conteudo">
-          <div id="itensCarrinho" class="itens-carrinho">
-            <p class="carrinho-vazio">Seu carrinho está vazio.</p>
+
+
+          <!-- ITENS DO CARRINHO -->
+          <div
+            id="itensCarrinho"
+            class="itens-carrinho"
+          >
+
+            <p class="carrinho-vazio">
+              Seu carrinho está vazio.
+            </p>
+
           </div>
 
+
+          <!-- RESUMO E PAGAMENTO -->
           <div class="resumo-pedido">
+
+
+            <!-- VALOR TOTAL -->
             <div class="linha-total">
-              <span>Total do pedido</span>
-              <strong id="valorTotal">R$ 0,00</strong>
+
+              <span>
+                Total do pedido
+              </span>
+
+              <strong id="valorTotal">
+                R$ 0,00
+              </strong>
+
             </div>
 
-            <div class="area-pix">
-              <h3>Pagamento via PIX</h3>
-              <p class="texto-pix">
-                Escaneie o QR Code com o aplicativo do seu banco ou copie o código PIX.
+
+            <!-- ÁREA DE PAGAMENTO -->
+            <div class="area-pagamento">
+
+              <h3>
+                Pagamento seguro
+              </h3>
+
+              <p>
+                Informe seu e-mail para criar o pedido.
+                Em seguida, você será direcionado ao ambiente
+                seguro do Mercado Pago para escolher uma forma
+                de pagamento disponível.
               </p>
 
-              <div id="qrcode" class="qrcode">
-                <p>Adicione produtos ao carrinho para gerar o QR Code.</p>
-              </div>
 
-              <p class="legenda-pix" id="legendaPix">
-                O QR Code será atualizado com o valor do seu pedido.
+              <!-- E-MAIL DO COMPRADOR -->
+              <label for="emailComprador">
+                Seu e-mail
+              </label>
+
+              <input
+                type="email"
+                id="emailComprador"
+                name="emailComprador"
+                placeholder="voce@exemplo.com"
+                autocomplete="email"
+                required
+              >
+
+
+              <!-- AVISO AO CLIENTE -->
+              <p class="aviso-pagamento">
+
+                O pedido só será considerado pago após
+                a confirmação do Mercado Pago.
+
+                Não feche a página antes de ser direcionado
+                ao checkout.
+
               </p>
 
-              <div class="dados-pix">
-                <span>Chave PIX</span>
-                <div class="chave-pix">
-                  <span id="chavePix">contato@doceesabor.com.br</span>
-                  <button type="button" id="copiarPix" class="botao-copiar">
-                    Copiar chave
-                  </button>
-                </div>
 
-                <p><strong>Titular:</strong> <span id="titularPix"></span></p>
-                <p><strong>Banco:</strong> <span id="bancoPix"></span></p>
-              </div>
-
-              <button type="button" id="copiarCodigoPix" class="botao botao-secundario" disabled>
-                Copiar código PIX
-              </button>
-
-              <p class="aviso-pix">
-                Após realizar o pagamento, envie o comprovante pelo WhatsApp.
-                O estabelecimento deverá confirmar o recebimento.
+              <!-- MENSAGENS DO PAGAMENTO -->
+              <p
+                id="mensagemPagamento"
+                class="mensagem-pagamento"
+                role="status"
+                aria-live="polite"
+              >
+                Adicione produtos ao carrinho para continuar.
               </p>
+
             </div>
 
-            <button type="button" id="finalizarPedido" class="botao botao-whatsapp">
-              Finalizar pedido pelo WhatsApp
+
+            <!-- BOTÃO DE FINALIZAÇÃO -->
+            <button
+              type="button"
+              id="finalizarPedido"
+              class="botao botao-pagamento"
+            >
+              Ir para pagamento
             </button>
+
+
           </div>
+
         </div>
+
       </div>
+
     </section>
+
   </main>
 
+
+  <!-- RODAPÉ -->
   <footer class="rodape">
+
     <div class="container">
-      <p>Doce & Sabor — Feito com carinho para você.</p>
-      <p>Consulte disponibilidade e condições de entrega pelo WhatsApp.</p>
+
+      <p>
+        Mendes Queijos — Feito com carinho para você.
+      </p>
+
+      <p>
+        Consulte disponibilidade e condições de entrega pelo WhatsApp.
+      </p>
+
     </div>
+
   </footer>
 
-  <!-- Biblioteca utilizada para desenhar o QR Code -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+  <!-- JAVASCRIPT -->
   <script src="script.js"></script>
+
 </body>
 </html>
